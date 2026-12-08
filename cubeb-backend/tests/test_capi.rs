@@ -32,31 +32,31 @@ impl ContextOps for TestContext {
         }))
     }
 
-    fn backend_id(&mut self) -> &'static CStr {
+    fn backend_id(&self) -> &'static CStr {
         unsafe { CStr::from_ptr(b"remote\0".as_ptr() as *const _) }
     }
-    fn max_channel_count(&mut self) -> Result<u32> {
+    fn max_channel_count(&self) -> Result<u32> {
         Ok(0u32)
     }
-    fn min_latency(&mut self, _params: StreamParams) -> Result<u32> {
+    fn min_latency(&self, _params: StreamParams) -> Result<u32> {
         Ok(0u32)
     }
-    fn preferred_sample_rate(&mut self) -> Result<u32> {
+    fn preferred_sample_rate(&self) -> Result<u32> {
         Ok(0u32)
     }
-    fn supported_input_processing_params(&mut self) -> Result<InputProcessingParams> {
+    fn supported_input_processing_params(&self) -> Result<InputProcessingParams> {
         Ok(InputProcessingParams::NONE)
     }
-    fn enumerate_devices(&mut self, _devtype: DeviceType) -> Result<Box<[DeviceInfo]>> {
+    fn enumerate_devices(&self, _devtype: DeviceType) -> Result<Box<[DeviceInfo]>> {
         Ok(vec![DeviceInfo::default()].into_boxed_slice())
     }
-    fn device_collection_destroy(&mut self, collection: Box<[DeviceInfo]>) -> Result<()> {
+    fn device_collection_destroy(&self, collection: Box<[DeviceInfo]>) -> Result<()> {
         assert_eq!(collection.len(), 1);
         assert_ne!(collection[0].as_ptr(), std::ptr::null_mut());
         Ok(())
     }
     fn stream_init(
-        &mut self,
+        &self,
         _stream_name: Option<&CStr>,
         _input_device: DeviceId,
         _input_stream_params: Option<&StreamParamsRef>,
@@ -73,7 +73,7 @@ impl ContextOps for TestContext {
         Ok(unsafe { Stream::from_ptr(Box::into_raw(stm) as *mut _) })
     }
     fn register_device_collection_changed(
-        &mut self,
+        &self,
         _dev_type: DeviceType,
         _collection_changed_callback: ffi::cubeb_device_collection_changed_callback,
         _user_ptr: *mut c_void,
@@ -87,46 +87,46 @@ struct TestStream {
 }
 
 impl StreamOps for TestStream {
-    fn start(&mut self) -> Result<()> {
+    fn start(&self) -> Result<()> {
         Ok(())
     }
-    fn stop(&mut self) -> Result<()> {
+    fn stop(&self) -> Result<()> {
         Ok(())
     }
-    fn position(&mut self) -> Result<u64> {
+    fn position(&self) -> Result<u64> {
         Ok(0u64)
     }
-    fn latency(&mut self) -> Result<u32> {
+    fn latency(&self) -> Result<u32> {
         Ok(0u32)
     }
-    fn input_latency(&mut self) -> Result<u32> {
+    fn input_latency(&self) -> Result<u32> {
         Ok(0u32)
     }
-    fn set_volume(&mut self, volume: f32) -> Result<()> {
+    fn set_volume(&self, volume: f32) -> Result<()> {
         assert_eq!(volume, 0.5);
         Ok(())
     }
-    fn set_name(&mut self, name: &CStr) -> Result<()> {
+    fn set_name(&self, name: &CStr) -> Result<()> {
         assert_eq!(name, CStr::from_bytes_with_nul(b"test\0").unwrap());
         Ok(())
     }
-    fn current_device(&mut self) -> Result<&DeviceRef> {
-        Ok(unsafe { DeviceRef::from_ptr(&mut self.device as *mut _) })
+    fn current_device(&self) -> Result<&DeviceRef> {
+        Ok(unsafe { DeviceRef::from_ptr(&self.device as *const _ as *mut _) })
     }
-    fn set_input_mute(&mut self, mute: bool) -> Result<()> {
+    fn set_input_mute(&self, mute: bool) -> Result<()> {
         assert_eq!(mute, true);
         Ok(())
     }
-    fn set_input_processing_params(&mut self, params: InputProcessingParams) -> Result<()> {
+    fn set_input_processing_params(&self, params: InputProcessingParams) -> Result<()> {
         assert_eq!(params, InputProcessingParams::ECHO_CANCELLATION);
         Ok(())
     }
-    fn device_destroy(&mut self, device: &DeviceRef) -> Result<()> {
+    fn device_destroy(&self, device: &DeviceRef) -> Result<()> {
         assert_eq!(device.as_ptr(), &self.device as *const _ as *mut _);
         Ok(())
     }
     fn register_device_changed_callback(
-        &mut self,
+        &self,
         _: ffi::cubeb_device_changed_callback,
     ) -> Result<()> {
         Ok(())

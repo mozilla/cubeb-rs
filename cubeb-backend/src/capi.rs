@@ -89,7 +89,7 @@ pub unsafe extern "C" fn capi_init<CTX: ContextOps>(
 /// This function is unsafe because it dereferences the given `c` pointer.
 /// The caller should ensure that pointer is valid.
 pub unsafe extern "C" fn capi_get_backend_id<CTX: ContextOps>(c: *mut ffi::cubeb) -> *const c_char {
-    let ctx = &mut *(c as *mut CTX);
+    let ctx = &*(c as *const CTX);
     ctx.backend_id().as_ptr()
 }
 
@@ -103,7 +103,7 @@ pub unsafe extern "C" fn capi_get_max_channel_count<CTX: ContextOps>(
     c: *mut ffi::cubeb,
     max_channels: *mut u32,
 ) -> c_int {
-    let ctx = &mut *(c as *mut CTX);
+    let ctx = &*(c as *const CTX);
 
     *max_channels = _try!(ctx.max_channel_count());
     ffi::CUBEB_OK
@@ -120,7 +120,7 @@ pub unsafe extern "C" fn capi_get_min_latency<CTX: ContextOps>(
     param: ffi::cubeb_stream_params,
     latency_frames: *mut u32,
 ) -> c_int {
-    let ctx = &mut *(c as *mut CTX);
+    let ctx = &*(c as *const CTX);
     let param = StreamParams::from(param);
     *latency_frames = _try!(ctx.min_latency(param));
     ffi::CUBEB_OK
@@ -136,7 +136,7 @@ pub unsafe extern "C" fn capi_get_preferred_sample_rate<CTX: ContextOps>(
     c: *mut ffi::cubeb,
     rate: *mut u32,
 ) -> c_int {
-    let ctx = &mut *(c as *mut CTX);
+    let ctx = &*(c as *const CTX);
 
     *rate = _try!(ctx.preferred_sample_rate());
     ffi::CUBEB_OK
@@ -152,7 +152,7 @@ pub unsafe extern "C" fn capi_get_supported_input_processing_params<CTX: Context
     c: *mut ffi::cubeb,
     params: *mut ffi::cubeb_input_processing_params,
 ) -> c_int {
-    let ctx = &mut *(c as *mut CTX);
+    let ctx = &*(c as *const CTX);
     *params = _try!(ctx.supported_input_processing_params()).bits();
     ffi::CUBEB_OK
 }
@@ -171,7 +171,7 @@ pub unsafe extern "C" fn capi_enumerate_devices<CTX: ContextOps>(
     debug_assert!(!c.is_null());
     debug_assert!(!collection.is_null());
 
-    let ctx = &mut *(c as *mut CTX);
+    let ctx = &*(c as *const CTX);
     let devtype = DeviceType::from_bits_truncate(devtype);
 
     let coll = Box::into_raw(_try!(ctx.enumerate_devices(devtype)));
@@ -195,7 +195,7 @@ pub unsafe extern "C" fn capi_device_collection_destroy<CTX: ContextOps>(
     debug_assert!(!c.is_null());
     debug_assert!(!collection.is_null());
 
-    let ctx = &mut *(c as *mut CTX);
+    let ctx = &*(c as *const CTX);
     let collection = &mut *(collection);
 
     let coll = Box::from_raw(std::ptr::slice_from_raw_parts_mut(
@@ -238,7 +238,7 @@ pub unsafe extern "C" fn capi_stream_init<CTX: ContextOps>(
     state_callback: ffi::cubeb_state_callback,
     user_ptr: *mut c_void,
 ) -> c_int {
-    let ctx = &mut *(c as *mut CTX);
+    let ctx = &*(c as *const CTX);
     let anchor = &(); // for lifetime of stream_name as CStr
 
     let input_stream_params = as_opt_ref!(input_stream_params);
@@ -278,7 +278,7 @@ pub unsafe extern "C" fn capi_stream_destroy<STM>(s: *mut ffi::cubeb_stream) {
 /// This function is unsafe because it dereferences the given `s` pointer.
 /// The caller should ensure that pointer is valid.
 pub unsafe extern "C" fn capi_stream_start<STM: StreamOps>(s: *mut ffi::cubeb_stream) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
 
     _try!(stm.start());
     ffi::CUBEB_OK
@@ -291,7 +291,7 @@ pub unsafe extern "C" fn capi_stream_start<STM: StreamOps>(s: *mut ffi::cubeb_st
 /// This function is unsafe because it dereferences the given `s` pointer.
 /// The caller should ensure that pointer is valid.
 pub unsafe extern "C" fn capi_stream_stop<STM: StreamOps>(s: *mut ffi::cubeb_stream) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
 
     _try!(stm.stop());
     ffi::CUBEB_OK
@@ -307,7 +307,7 @@ pub unsafe extern "C" fn capi_stream_get_position<STM: StreamOps>(
     s: *mut ffi::cubeb_stream,
     position: *mut u64,
 ) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
 
     *position = _try!(stm.position());
     ffi::CUBEB_OK
@@ -323,7 +323,7 @@ pub unsafe extern "C" fn capi_stream_get_latency<STM: StreamOps>(
     s: *mut ffi::cubeb_stream,
     latency: *mut u32,
 ) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
 
     *latency = _try!(stm.latency());
     ffi::CUBEB_OK
@@ -339,7 +339,7 @@ pub unsafe extern "C" fn capi_stream_get_input_latency<STM: StreamOps>(
     s: *mut ffi::cubeb_stream,
     latency: *mut u32,
 ) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
 
     *latency = _try!(stm.input_latency());
     ffi::CUBEB_OK
@@ -355,7 +355,7 @@ pub unsafe extern "C" fn capi_stream_set_volume<STM: StreamOps>(
     s: *mut ffi::cubeb_stream,
     volume: f32,
 ) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
 
     _try!(stm.set_volume(volume));
     ffi::CUBEB_OK
@@ -371,7 +371,7 @@ pub unsafe extern "C" fn capi_stream_set_name<STM: StreamOps>(
     s: *mut ffi::cubeb_stream,
     name: *const c_char,
 ) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
     let anchor = &();
     if let Some(name) = opt_cstr(anchor, name) {
         _try!(stm.set_name(name));
@@ -391,7 +391,7 @@ pub unsafe extern "C" fn capi_stream_get_current_device<STM: StreamOps>(
     s: *mut ffi::cubeb_stream,
     device: *mut *mut ffi::cubeb_device,
 ) -> i32 {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
 
     *device = _try!(stm.current_device()).as_ptr();
     ffi::CUBEB_OK
@@ -407,7 +407,7 @@ pub unsafe extern "C" fn capi_stream_set_input_mute<STM: StreamOps>(
     s: *mut ffi::cubeb_stream,
     mute: c_int,
 ) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
     _try!(stm.set_input_mute(mute != 0));
     ffi::CUBEB_OK
 }
@@ -422,7 +422,7 @@ pub unsafe extern "C" fn capi_stream_set_input_processing_params<STM: StreamOps>
     s: *mut ffi::cubeb_stream,
     params: ffi::cubeb_input_processing_params,
 ) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
     _try!(stm.set_input_processing_params(InputProcessingParams::from_bits_truncate(params)));
     ffi::CUBEB_OK
 }
@@ -437,7 +437,7 @@ pub unsafe extern "C" fn capi_stream_device_destroy<STM: StreamOps>(
     s: *mut ffi::cubeb_stream,
     device: *mut ffi::cubeb_device,
 ) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
     if device.is_null() {
         return ffi::CUBEB_ERROR_INVALID_PARAMETER;
     }
@@ -456,7 +456,7 @@ pub unsafe extern "C" fn capi_stream_register_device_changed_callback<STM: Strea
     s: *mut ffi::cubeb_stream,
     device_changed_callback: ffi::cubeb_device_changed_callback,
 ) -> c_int {
-    let stm = &mut *(s as *mut STM);
+    let stm = &*(s as *const STM);
 
     _try!(stm.register_device_changed_callback(device_changed_callback));
     ffi::CUBEB_OK
@@ -475,7 +475,7 @@ pub unsafe extern "C" fn capi_register_device_collection_changed<CTX: ContextOps
     collection_changed_callback: ffi::cubeb_device_collection_changed_callback,
     user_ptr: *mut c_void,
 ) -> i32 {
-    let ctx = &mut *(c as *mut CTX);
+    let ctx = &*(c as *const CTX);
     let devtype = DeviceType::from_bits_truncate(devtype);
     _try!(ctx.register_device_collection_changed(devtype, collection_changed_callback, user_ptr));
     ffi::CUBEB_OK

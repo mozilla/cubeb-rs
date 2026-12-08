@@ -25,6 +25,9 @@ struct TestContext {
     pub ops: *const Ops,
 }
 
+// Safety: `ops` points to a static table and is only read.
+unsafe impl Sync for TestContext {}
+
 impl ContextOps for TestContext {
     fn init(_context_name: Option<&CStr>) -> Result<Box<Self>> {
         Ok(Box::new(TestContext {
@@ -85,6 +88,9 @@ impl ContextOps for TestContext {
 struct TestStream {
     device: ffi::cubeb_device,
 }
+
+// Safety: `device` holds null name pointers and is never written.
+unsafe impl Sync for TestStream {}
 
 impl StreamOps for TestStream {
     fn start(&self) -> Result<()> {

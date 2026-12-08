@@ -11,7 +11,10 @@ use cubeb_core::{
 use std::ffi::CStr;
 use std::os::raw::c_void;
 
-pub trait ContextOps {
+/// A backend context. cubeb's C API may call these methods from any thread,
+/// concurrently, and re-entrantly from backend callbacks, so they take
+/// `&self` and implementors must be `Sync`.
+pub trait ContextOps: Sync {
     fn init(context_name: Option<&CStr>) -> Result<Box<Self>>;
     fn backend_id(&self) -> &CStr;
     fn max_channel_count(&self) -> Result<u32>;
@@ -41,7 +44,10 @@ pub trait ContextOps {
     ) -> Result<()>;
 }
 
-pub trait StreamOps {
+/// A backend stream. cubeb's C API may call these methods from any thread,
+/// concurrently, and re-entrantly from the stream's callbacks, so they take
+/// `&self` and implementors must be `Sync`.
+pub trait StreamOps: Sync {
     fn start(&self) -> Result<()>;
     fn stop(&self) -> Result<()>;
     fn position(&self) -> Result<u64>;

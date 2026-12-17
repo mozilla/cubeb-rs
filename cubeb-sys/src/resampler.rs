@@ -5,7 +5,7 @@
 
 use crate::callbacks::cubeb_data_callback;
 use crate::stream::{cubeb_stream, cubeb_stream_params};
-use std::os::raw::{c_long, c_uint, c_void};
+use std::os::raw::{c_float, c_int, c_long, c_uint, c_void};
 
 pub enum cubeb_resampler {}
 
@@ -46,4 +46,11 @@ extern "C" {
 
     pub fn cubeb_resampler_destroy(resampler: *mut cubeb_resampler);
     pub fn cubeb_resampler_latency(resampler: *mut cubeb_resampler) -> c_long;
+
+    pub fn cubeb_resampler_set_reclock_params(
+        target_ms: u32,
+        max_ms: u32,
+        silence_threshold_dbfs: c_float,
+        mode: c_int,
+    );
 }
